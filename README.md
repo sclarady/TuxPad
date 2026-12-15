@@ -23,7 +23,7 @@ TuxPad is free software, released under the GNU General Public License, version 
 TuxPad is packaged as a `.deb` for Debian, Ubuntu, Kubuntu and derivatives.
 
 ```bash
-sudo apt install ./tuxpad_2.5.4_all.deb
+sudo apt install ./tuxpad_2.5.5_all.deb
 ```
 
 This pulls in the dependencies automatically:
@@ -100,6 +100,7 @@ sudo apt remove tuxpad
 
 - Six built-in themes, configurable icon size and labels
 - Customizable toolbar
+- **Word wrap by default**: turn wrapping on once and it stays on every time you start TuxPad
 - **Editor colors**: default text and background colors
 - **Syntax colors**: see below
 - Editable keyboard shortcuts (shortcut mapper)
@@ -223,6 +224,12 @@ The code is split into modules that mix into one `MainWindow` class.
 | `diagnostics.py` | Rotating log file |
 
 ## Changelog
+
+### 2.5.5
+
+- New **Settings → Word wrap by default** option. When ticked, word wrap is on for every open tab and every file you open, and it is remembered the next time you start TuxPad.
+- **View → Toggle Word Wrap** still switches wrapping for just the current tab.
+- The user guide describes the new setting.
 
 ### 2.5.4
 
