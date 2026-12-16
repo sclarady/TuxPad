@@ -203,9 +203,20 @@ TuxPad is pure Python, so the package is architecture-independent (`Architecture
 /usr/share/icons/hicolor/*/apps/tuxpad.png
 ```
 
+## Repository layout
+
+```text
+src/tuxpad/        the Python source (modules listed below)
+packaging/         launcher, .desktop file, icons, logo and Debian control/copyright files
+build-deb.sh       builds the .deb from this repository
+TuxPad-User-Guide.pdf, TuxPad-GPLv3-License.pdf, LICENSE
+```
+
+To build the package yourself, run `./build-deb.sh` in the repository folder. It needs `dpkg-deb` and writes `tuxpad_<version>_all.deb` next to the script. To run TuxPad straight from the source without installing it, use `python3 src/tuxpad/tuxpad.py` (needs `python3-pyqt6`, `python3-pyqt6.qsci` and `python3-pyqt6.qtsvg`).
+
 ## Source layout
 
-The code is split into modules that mix into one `MainWindow` class.
+The code is split into modules that mix into one `MainWindow` class (in `src/tuxpad/`).
 
 | File | Responsibility |
 | --- | --- |
