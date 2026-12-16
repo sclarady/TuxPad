@@ -23,7 +23,7 @@ TuxPad is free software, released under the GNU General Public License, version 
 TuxPad is packaged as a `.deb` for Debian, Ubuntu, Kubuntu and derivatives.
 
 ```bash
-sudo apt install ./tuxpad_2.5.5_all.deb
+sudo apt install ./tuxpad_2.5.6_all.deb
 ```
 
 This pulls in the dependencies automatically:
@@ -235,6 +235,11 @@ The code is split into modules that mix into one `MainWindow` class (in `src/tux
 | `diagnostics.py` | Rotating log file |
 
 ## Changelog
+
+### 2.5.6
+
+- Menus now highlight the item under the mouse (and the keyboard selection), in every theme. Before, menu items gave no feedback when you pointed at them.
+- The same highlight applies to the menu bar and uses the theme's accent color.
 
 ### 2.5.5
 
