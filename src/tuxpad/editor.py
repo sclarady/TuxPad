@@ -1,14 +1,75 @@
 """TuxPad editor operations."""
 from common import *
+from PyQt6.QtCore import pyqtSignal, QEvent
+
+class _Tabs(QTabWidget):
+    """Tab widget with a "+" button just after the last tab; double-click on empty tab-strip space opens a new tab."""
+    newRequested = pyqtSignal()
+
+    def __init__(self):
+        super().__init__()
+        self.plus = QToolButton(self)
+        self.plus.setObjectName('newTabButton')
+        self.plus.setText('+')
+        self.plus.setToolTip('New tab (Ctrl+N)')
+        self.plus.setAutoRaise(True)
+        f = self.plus.font()
+        f.setPointSize(f.pointSize() + 4)
+        f.setBold(True)
+        self.plus.setFont(f)
+        self.plus.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.plus.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.plus.clicked.connect(self.newRequested.emit)
+        self.tabBar().installEventFilter(self)
+
+    def place_plus(self):
+        bar = self.tabBar()
+        self.plus.adjustSize()
+        right = bar.geometry().right() + 4 if self.count() else 4
+        x = max(0, min(right, self.width() - self.plus.width() - 2))
+        y = bar.geometry().top() + max(0, (bar.height() - self.plus.height()) // 2)
+        self.plus.move(x, y)
+        self.plus.raise_()
+
+    def eventFilter(self, obj, ev):
+        if obj is self.tabBar() and ev.type() in (QEvent.Type.Resize, QEvent.Type.Move, QEvent.Type.Show, QEvent.Type.LayoutRequest):
+            QTimer.singleShot(0, self.place_plus)
+        return super().eventFilter(obj, ev)
+
+    def tabInserted(self, index):
+        super().tabInserted(index)
+        QTimer.singleShot(0, self.place_plus)
+
+    def tabRemoved(self, index):
+        super().tabRemoved(index)
+        QTimer.singleShot(0, self.place_plus)
+
+    def resizeEvent(self, ev):
+        super().resizeEvent(ev)
+        self.place_plus()
+
+    def showEvent(self, ev):
+        super().showEvent(ev)
+        QTimer.singleShot(0, self.place_plus)
+
+    def mouseDoubleClickEvent(self, ev):
+        pos = ev.position().toPoint()
+        strip_bottom = self.tabBar().geometry().bottom()
+        if pos.y() <= strip_bottom and not self.tabBar().geometry().contains(pos):
+            self.newRequested.emit()
+            ev.accept()
+        else:
+            super().mouseDoubleClickEvent(ev)
 
 def group(self):
-    t = QTabWidget()
+    t = _Tabs()
     t.setTabsClosable(True)
     t.setMovable(True)
     self.split.addWidget(t)
     self.groups.append(t)
     t.tabCloseRequested.connect(lambda i: self.closetab(t, i))
     t.currentChanged.connect(lambda i: self.focus(t))
+    t.newRequested.connect(lambda: (self.focus(t), self.new(group=t)))
     return t
 
 def ed(self):

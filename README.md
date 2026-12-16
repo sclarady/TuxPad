@@ -23,7 +23,7 @@ TuxPad is free software, released under the GNU General Public License, version 
 TuxPad is packaged as a `.deb` for Debian, Ubuntu, Kubuntu and derivatives.
 
 ```bash
-sudo apt install ./tuxpad_2.5.7_all.deb
+sudo apt install ./tuxpad_2.5.8_all.deb
 ```
 
 This pulls in the dependencies automatically:
@@ -235,6 +235,12 @@ The code is split into modules that mix into one `MainWindow` class (in `src/tux
 | `diagnostics.py` | Rotating log file |
 
 ## Changelog
+
+### 2.5.8
+
+- New **+** button just after the last tab opens a new tab. Each side of a split view has its own.
+- Double-clicking the empty space beside the tabs also opens a new tab. Double-clicking a tab itself does nothing new.
+- The user guide mentions both.
 
 ### 2.5.7
 

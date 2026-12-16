@@ -1,4 +1,4 @@
-VERSION = "2.5.7"
+VERSION = "2.5.8"
 TITLE = "TuxPad " + VERSION
 DEVELOPER = "Shawn M. Clarady"
 COPYRIGHT = "Copyright \u00a9 2026 Shawn M. Clarady"
