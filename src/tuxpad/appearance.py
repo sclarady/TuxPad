@@ -295,11 +295,13 @@ def applytheme(self):
         chrome, paper, fg, border, accent = colors
         self.dark = QColor(paper).lightness() < 128
         hl_fg = '#000000' if QColor(accent).lightness() > 160 else '#ffffff'
+        _c, _f = QColor(chrome), QColor(fg)
+        dim = QColor((_c.red() + _f.red()) // 2, (_c.green() + _f.green()) // 2, (_c.blue() + _f.blue()) // 2).name()
         pal = QPalette(self.native_palette)
         for role, color in [('Window', chrome), ('WindowText', fg), ('Base', paper), ('AlternateBase', chrome), ('Text', fg), ('Button', chrome), ('ButtonText', fg), ('Highlight', accent), ('HighlightedText', hl_fg), ('ToolTipBase', paper), ('ToolTipText', fg)]:
             pal.setColor(getattr(QPalette.ColorRole, role), QColor(color))
         QApplication.instance().setPalette(pal)
-        self.setStyleSheet(f'QToolBar {{spacing:4px;padding:4px;border-bottom:1px solid {border};}} QToolButton {{padding:4px;border:1px solid transparent;border-radius:4px;}} QToolButton:hover {{border-color:{accent};}} QTabBar::tab {{padding:7px 12px;background:{chrome};color:{fg};border:1px solid {border};}} QTabBar::tab:selected {{background:{paper};border-top:3px solid {accent};}} QStatusBar {{border-top:1px solid {border};}} QMenu::item {{padding:5px 24px 5px 8px;}} QMenu::item:selected {{background:{accent};color:{hl_fg};}} QMenu::item:disabled {{color:{border};}} QMenuBar::item {{padding:4px 10px;background:transparent;}} QMenuBar::item:selected {{background:{accent};color:{hl_fg};}}')
+        self.setStyleSheet(f'QToolBar {{spacing:4px;padding:4px;border-bottom:1px solid {border};}} QToolButton {{padding:4px;border:1px solid transparent;border-radius:4px;}} QToolButton:hover {{border-color:{accent};}} QTabBar::tab {{padding:7px 12px;background:{chrome};color:{fg};border:1px solid {border};}} QTabBar::tab:selected {{background:{paper};border-top:3px solid {accent};}} QStatusBar {{border-top:1px solid {border};}} QMenuBar {{background:{chrome};color:{fg};}} QMenuBar::item {{padding:4px 10px;background:transparent;color:{fg};}} QMenuBar::item:selected {{background:{accent};color:{hl_fg};}} QMenu {{background:{chrome};color:{fg};border:1px solid {border};}} QMenu::item {{padding:5px 24px 5px 8px;color:{fg};}} QMenu::item:selected {{background:{accent};color:{hl_fg};}} QMenu::item:disabled {{color:{dim};}} QMenu::separator {{height:1px;background:{border};margin:4px 8px;}}')
     for t in self.groups:
         for i in range(t.count()):
             self.painteditor(t.widget(i))
