@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TuxPad: a Linux text editor you can use without a terminal</title>
+<meta name="description" content="TuxPad is a free text and code editor for Linux with tabs, split view, search, syntax colors and automatic backups. Install it from one .deb file.">
+<meta property="og:title" content="TuxPad">
+<meta property="og:description" content="A free Linux text editor you can use without a terminal.">
+<meta property="og:image" content="assets/editor-light.webp">
+<link rel="icon" href="assets/tuxpad-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+
+<!--
+  TEMPLATE NOTES (delete this comment when you are happy with the page)
+  1. New release? Change VERSION in the <script> at the bottom. Download links and the install command update from it.
+  2. Change the owner/repo names in REPO if the repository is ever renamed.
+  3. Colors, fonts and spacing are the variables at the top of the <style> block.
+  4. Screenshots live in docs/assets. Replace a file and keep the same name to swap a picture.
+-->
+
+<style>
+:root {
+  --paper: #eef2f6;
+  --surface: #ffffff;
+  --ink: #14232f;
+  --ink-soft: #465a6b;
+  --rule: #cbd6e0;
+  --accent: #c2410c;
+  --accent-ink: #ffffff;
+  --accent-hover: #9a3412;
+  --focus: #1d4ed8;
+  --shadow: 0 1px 2px rgba(20, 35, 47, .08), 0 18px 40px -12px rgba(20, 35, 47, .28);
+  --font: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace;
+  --gutter: clamp(16px, 4vw, 40px);
+  --measure: 62ch;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0f1a23;
+    --surface: #17242f;
+    --ink: #e9eff5;
+    --ink-soft: #a6b6c4;
+    --rule: #2b3b49;
+    --accent: #ff9150;
+    --accent-ink: #1a0e05;
+    --accent-hover: #ffad7c;
+    --focus: #8ab4ff;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 18px 40px -12px rgba(0, 0, 0, .7);
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0f1a23;
+  --surface: #17242f;
+  --ink: #e9eff5;
+  --ink-soft: #a6b6c4;
+  --rule: #2b3b49;
+  --accent: #ff9150;
+  --accent-ink: #1a0e05;
+  --accent-hover: #ffad7c;
+  --focus: #8ab4ff;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 18px 40px -12px rgba(0, 0, 0, .7);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 var(--font);
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--gutter); }
+
+/* top bar */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; }
+.brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 1.25rem; text-decoration: none; letter-spacing: -.01em; }
+.brand img { width: 40px; height: 40px; }
+.top nav { display: flex; gap: clamp(14px, 3vw, 28px); flex-wrap: wrap; justify-content: flex-end; font-weight: 500; font-size: .98rem; }
+.top nav a { text-decoration: none; padding: 6px 0; border-bottom: 2px solid transparent; }
+.top nav a:hover { border-bottom-color: var(--accent); }
+
+/* hero */
+.hero { padding: clamp(36px, 7vw, 88px) 0 clamp(28px, 4vw, 48px); }
+h1 {
+  margin: 0;
+  max-width: 17ch;
+  font-weight: 800;
+  font-size: clamp(2.5rem, 7.4vw, 5.25rem);
+  line-height: .98;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.lede { margin: 24px 0 0; max-width: 46ch; font-size: clamp(1.1rem, 2.2vw, 1.3rem); color: var(--ink-soft); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 32px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 24px; border-radius: 10px; border: 0;
+  background: var(--accent); color: var(--accent-ink);
+  font: 700 1.05rem/1 var(--font); text-decoration: none; cursor: pointer;
+}
+.btn:hover { background: var(--accent-hover); text-decoration: none; }
+.btn small { font-weight: 500; opacity: .85; font-size: .85rem; }
+.textlink { font-weight: 700; }
+.fine { margin: 14px 0 0; font-size: .95rem; color: var(--ink-soft); }
+
+/* the editor window */
+.stage { margin: clamp(28px, 5vw, 56px) 0 0; }
+.window {
+  background: var(--surface);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  border: 1px solid var(--rule);
+}
+.window img { width: 100%; }
+.switch { display: flex; align-items: center; gap: 14px; margin-top: 18px; flex-wrap: wrap; }
+.switch p { margin: 0; color: var(--ink-soft); font-size: .98rem; }
+.seg { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 999px; padding: 3px; }
+.seg button {
+  font: 700 .95rem/1 var(--font); color: var(--ink); background: transparent;
+  border: 0; border-radius: 999px; padding: 9px 18px; cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+/* sections */
+section { padding: clamp(40px, 7vw, 88px) 0 0; }
+h2 { margin: 0 0 28px; font-weight: 800; font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.05; letter-spacing: -.025em; max-width: 22ch; text-wrap: balance; }
+h3 { margin: 0; font-weight: 700; font-size: 1.1rem; line-height: 1.3; }
+p { margin: 0 0 1em; }
+
+.rows { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+.rows > li {
+  display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  gap: 8px 40px; padding: 22px 0; border-bottom: 1px solid var(--rule);
+}
+.rows p { margin: 0; max-width: var(--measure); }
+.rows p + p { margin-top: .6em; color: var(--ink-soft); }
+
+.shots { display: grid; grid-template-columns: repeat(12, 1fr); gap: 28px var(--gutter); align-items: start; }
+.shots figure { margin: 0; }
+.shots .a { grid-column: span 12; }
+.shots .b { grid-column: span 7; }
+.shots .c { grid-column: span 5; }
+.shots .d { grid-column: span 6; }
+.shots .e { grid-column: span 6; }
+.shots img { border-radius: 10px; border: 1px solid var(--rule); box-shadow: var(--shadow); background: var(--surface); }
+figcaption { margin-top: 12px; max-width: 52ch; color: var(--ink-soft); font-size: .98rem; }
+figcaption b { color: var(--ink); }
+
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; border-top: 2px solid var(--ink); }
+.steps > li { counter-increment: s; display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 4px 16px; padding: 22px 0; border-bottom: 1px solid var(--rule); }
+.steps > li::before { content: counter(s); font-weight: 800; font-size: 2rem; line-height: 1; color: var(--accent); }
+.steps p { margin: 4px 0 0; max-width: var(--measure); color: var(--ink-soft); }
+.cmd { display: flex; align-items: stretch; margin-top: 12px; max-width: 44rem; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.cmd code { flex: 1; padding: 12px 14px; font: 400 .95rem/1.4 var(--mono); overflow-x: auto; white-space: nowrap; }
+.cmd button { border: 0; border-left: 1px solid var(--rule); background: transparent; color: var(--ink); font: 700 .9rem/1 var(--font); padding: 0 16px; cursor: pointer; }
+.cmd button:hover { background: var(--paper); }
+
+footer { margin-top: clamp(56px, 9vw, 112px); padding: 32px 0 48px; border-top: 2px solid var(--ink); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 20px 48px; justify-content: space-between; }
+footer p { margin: 0; color: var(--ink-soft); font-size: .98rem; max-width: 48ch; }
+footer ul { margin: 0; padding: 0; list-style: none; display: flex; gap: 8px 24px; flex-wrap: wrap; font-weight: 500; }
+
+@media (max-width: 760px) {
+  .rows > li { grid-template-columns: 1fr; gap: 6px; }
+  .shots .b, .shots .c, .shots .d, .shots .e { grid-column: span 12; }
+  .top { align-items: flex-start; flex-direction: column; gap: 6px; }
+  .top nav { justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .window img { transition: opacity .18s ease; }
+  .window img.swapping { opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#top"><img src="assets/tuxpad-logo.png" alt="" width="40" height="40">TuxPad</a>
+    <nav aria-label="Page">
+      <a href="#features">Features</a>
+      <a href="#screens">Screenshots</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/sclarady/TuxPad">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <h1>A Linux text editor you can use without a terminal.</h1>
+      <p class="lede">Tabs, split view, search, syntax colors and automatic backups, all in menus you can see. Free software, installed from one file.</p>
+      <div class="actions">
+        <a class="btn" id="dl" href="#install">Download TuxPad <small>.deb for Ubuntu, Kubuntu, Debian</small></a>
+        <a class="textlink" id="guide" href="https://github.com/sclarady/TuxPad/blob/main/TuxPad-User-Guide.pdf">Read the user guide (PDF)</a>
+      </div>
+      <p class="fine">Version <span data-version>2.5.8</span> · free under the GNU GPL v3 · needs Python 3 and PyQt6, which the installer fetches for you</p>
+
+      <div class="stage">
+        <div class="window"><img id="shot" src="assets/editor-light.webp" width="1600" height="985" alt="TuxPad with two Python and text files open in tabs, a toolbar, and the Linux menus along the top"></div>
+        <div class="switch">
+          <div class="seg" role="group" aria-label="Theme preview">
+            <button type="button" data-theme="light" aria-pressed="true">Light theme</button>
+            <button type="button" data-theme="dark" aria-pressed="false">Dark theme</button>
+          </div>
+          <p>Six built-in themes. Syntax colors that are hard to read on your background are fixed for you.</p>
+        </div>
+      </div>
+    </div>
+
+    <section id="features" aria-labelledby="f-h">
+      <h2 id="f-h">What you get</h2>
+      <ul class="rows">
+        <li><h3>Tabs and split view</h3><div><p>Open as many files as you like. Split the window to see two files side by side and move tabs between the panes.</p><p>Click the + after your last tab, or double-click the empty space beside the tabs, to start a new file.</p></div></li>
+        <li><h3>Your work is protected</h3><div><p>Close the window with unsaved text and it is waiting for you next time. A crash does not lose it either.</p><p>Every save keeps a dated copy of the old version, and files are written safely so a power cut cannot leave half a file.</p></div></li>
+        <li><h3>Find and replace</h3><div><p>Search one file, every open file, or a whole folder. Regular expressions are optional, and there is a tester to try them out. Replacing across files shows a preview first.</p></div></li>
+        <li><h3>Easy on the eyes</h3><div><p>Pick a theme, set your own colors for every kind of code, or let TuxPad lighten and darken colors that are hard to read. Word wrap can be on by default.</p></div></li>
+        <li><h3>Made for code too</h3><div><p>Syntax highlighting for Python, Bash, JSON, XML, HTML, CSS, JavaScript, C and C++, SQL, Markdown, YAML and more. Code folding, bookmarks, macros and multiple selections.</p></div></li>
+        <li><h3>Handy file tools</h3><div><p>Compare two files, view a file in hex, open a huge file, edit a CSV as a table, follow a log as it grows, and see Git changes without leaving the editor.</p></div></li>
+        <li><h3>Linux in mind</h3><div><p>Works with UTF-8, UTF-16, cp1252 and Latin-1, and converts between Linux, Windows and old Mac line endings. Fits in with your KDE desktop, or use its own themes.</p></div></li>
+      </ul>
+    </section>
+
+    <section id="screens" aria-labelledby="s-h">
+      <h2 id="s-h">A closer look</h2>
+      <div class="shots">
+        <figure class="a"><img src="assets/split-view.webp" width="1200" height="738" loading="lazy" alt="TuxPad split into two panes, a Python file on the left and a text file on the right"><figcaption><b>Split view.</b> Two files side by side, each pane with its own tabs and its own + button.</figcaption></figure>
+        <figure class="b"><img src="assets/syntax-colors.webp" width="760" height="777" loading="lazy" alt="The Syntax colors window listing every Python token in its real color"><figcaption><b>Syntax colors.</b> Every kind of code is shown in its real color on your real background. Change one, or reset a whole language.</figcaption></figure>
+        <figure class="c"><img src="assets/find-replace.webp" width="760" height="505" loading="lazy" alt="The Find and Replace window"><figcaption><b>Find and replace.</b> Plain words by default, regular expressions when you want them.</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="install" aria-labelledby="i-h">
+      <h2 id="i-h">Install in three steps</h2>
+      <ol class="steps">
+        <li><div><h3>Download the file</h3><p><a id="dl2" href="https://github.com/sclarady/TuxPad/raw/main/tuxpad_2.5.8_all.deb">tuxpad_<span data-version>2.5.8</span>_all.deb</a> is one small file with everything TuxPad needs.</p></div></li>
+        <li><div><h3>Open it</h3><p>Double-click the file. Your software installer usually opens, and Install does the rest. Your settings and backups are kept when you upgrade later.</p><p>Prefer the terminal? Run this in the folder you downloaded to:</p>
+          <div class="cmd"><code id="cmd">sudo apt install ./tuxpad_2.5.8_all.deb</code><button type="button" id="copy">Copy</button></div></div></li>
+        <li><div><h3>Start TuxPad</h3><p>Find it in your application menu (usually under Utilities), or press F1 inside TuxPad any time to open the user guide.</p></div></li>
+      </ol>
+      <p class="fine">To remove it: <code style="font-family:var(--mono)">sudo apt remove tuxpad</code></p>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>TuxPad is made by Shawn M. Clarady and released under the GNU General Public License, version 3 or later. It is an independent project and is not affiliated with Notepad++.</p>
+    <ul>
+      <li><a href="https://github.com/sclarady/TuxPad">Source code</a></li>
+      <li><a href="https://github.com/sclarady/TuxPad/blob/main/TuxPad-User-Guide.pdf">User guide</a></li>
+      <li><a href="https://github.com/sclarady/TuxPad/blob/main/TuxPad-GPLv3-License.pdf">License (PDF)</a></li>
+      <li><a href="https://github.com/sclarady/TuxPad/issues">Report a problem</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+  // Edit this line for each release; the download links and install command follow it.
+  const VERSION = "2.5.8";
+
+  const file = "tuxpad_" + VERSION + "_all.deb";
+  document.querySelectorAll("[data-version]").forEach(el => el.textContent = VERSION);
+  const url = "https://github.com/sclarady/TuxPad/raw/main/" + file;
+  document.getElementById("dl").href = url;
+  document.getElementById("dl2").href = url;
+  document.getElementById("cmd").textContent = "sudo apt install ./" + file;
+
+  // Light / dark screenshot switch
+  const shot = document.getElementById("shot");
+  const buttons = document.querySelectorAll(".seg button");
+  const alt = {
+    light: "TuxPad in its light theme with two files open in tabs",
+    dark: "TuxPad in its dark theme with two files open in tabs"
+  };
+  buttons.forEach(b => b.addEventListener("click", () => {
+    const t = b.dataset.theme;
+    buttons.forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+    shot.src = "assets/editor-" + t + ".webp";
+    shot.alt = alt[t];
+  }));
+
+  // Copy button
+  const copy = document.getElementById("copy");
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(document.getElementById("cmd").textContent);
+      copy.textContent = "Copied";
+    } catch (e) {
+      copy.textContent = "Select and copy";
+    }
+    setTimeout(() => copy.textContent = "Copy", 2000);
+  });
+</script>
+</body>
+</html>

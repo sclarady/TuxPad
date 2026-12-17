@@ -203,12 +203,17 @@ TuxPad is pure Python, so the package is architecture-independent (`Architecture
 /usr/share/icons/hicolor/*/apps/tuxpad.png
 ```
 
+## Project web page
+
+The `docs/` folder holds a one-page website for GitHub Pages. To publish it: on GitHub open **Settings → Pages**, set **Source** to **Deploy from a branch**, choose branch `main` and folder `/docs`, then Save. The page appears at `https://sclarady.github.io/TuxPad/`. For each release, change the `VERSION` line near the bottom of `docs/index.html`.
+
 ## Repository layout
 
 ```text
 src/tuxpad/        the Python source (modules listed below)
 packaging/         launcher, .desktop file, icons, logo and Debian control/copyright files
 build-deb.sh       builds the .deb from this repository
+docs/              project web page for GitHub Pages
 TuxPad-User-Guide.pdf, TuxPad-GPLv3-License.pdf, LICENSE
 ```
 
